@@ -222,6 +222,11 @@
             font-size: 12px;
         }
 
+        .quote-print-header,
+        .print-watermark {
+            display: none;
+        }
+
         .rows {
             display: grid;
             gap: 10px;
@@ -513,42 +518,135 @@
             }
         }
 
+        /* Vista exclusiva para Imprimir / Guardar PDF */
         @media print {
+            * {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            @page {
+                size: letter portrait;
+                margin: 18mm;
+            }
+
             body {
-                background: #fff;
-                color: #111;
+                background: #ffffff !important;
+                color: #111827 !important;
+                min-height: auto;
             }
 
             .topbar,
+            .inputs-card,
             .actions,
             .modal,
-            footer {
-                display: none;
+            footer,
+            .note {
+                display: none !important;
+            }
+
+            .print-watermark {
+                display: block;
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                width: 340px;
+                height: 340px;
+                object-fit: contain;
+                opacity: 0.11;
+                pointer-events: none;
+                z-index: 0;
+            }
+
+            .page {
+                max-width: 100%;
+                padding: 0;
+                position: relative;
+                z-index: 1;
             }
 
             .calc-layout {
-                grid-template-columns: 1fr;
+                display: block;
             }
 
-            .card,
-            .result,
-            input,
-            select {
-                box-shadow: none;
-                background: #fff;
-                color: #111;
-                border-color: #bbb;
+            .quote-card {
+                background: rgba(255, 255, 255, 0.92) !important;
+                border: 1px solid #d1d5db !important;
+                border-radius: 12px;
+                box-shadow: none !important;
+                padding: 24px;
             }
 
-            .price,
+            .quote-print-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 16px;
+                padding-bottom: 14px;
+                margin-bottom: 16px;
+                border-bottom: 2px solid #d6b46a;
+            }
+
+            .quote-print-brand {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .quote-print-logo {
+                width: 48px;
+                height: 48px;
+                border-radius: 50%;
+                object-fit: cover;
+                border: 2px solid #b8923f;
+                background: #000;
+            }
+
+            .quote-print-title {
+                font-size: 20px;
+                font-weight: 800;
+                color: #111827;
+            }
+
+            .quote-print-meta {
+                text-align: right;
+                font-size: 12px;
+                color: #4b5563;
+            }
+
+            .section-title {
+                color: #111827 !important;
+                border-bottom-color: #e5e7eb !important;
+            }
+
+            .row {
+                color: #111827 !important;
+            }
+
             .profit {
-                color: #176b32;
+                color: #176b32 !important;
+            }
+
+            .result {
+                background: rgba(253, 248, 236, 0.95) !important;
+                border-color: #d6b46a !important;
+            }
+
+            .result small {
+                color: #8a681e !important;
+            }
+
+            .price {
+                color: #176b32 !important;
             }
         }
     </style>
 </head>
 
 <body>
+    <img class="print-watermark" id="printWatermark" alt="" aria-hidden="true">
+
     <header class="topbar">
         <div class="topbar-inner">
             <button type="button" id="openInventoryBtn">Inventario</button>
@@ -567,7 +665,7 @@
 
     <main class="page">
         <div class="calc-layout">
-            <section class="card">
+            <section class="card inputs-card">
                 <h2 class="section-title">Datos de la impresión</h2>
                 <div class="grid">
                     <div class="field">
@@ -617,7 +715,18 @@
                 </div>
             </section>
 
-            <section class="card">
+            <section class="card quote-card">
+                <div class="quote-print-header">
+                    <div class="quote-print-brand">
+                        <img class="quote-print-logo" id="quotePrintLogo" alt="Logo YRA 3D">
+                        <div>
+                            <div class="eyebrow">YRA 3D · Cotización</div>
+                            <div class="quote-print-title">Cotización de impresión 3D</div>
+                        </div>
+                    </div>
+                    <div class="quote-print-meta" id="quotePrintMeta"></div>
+                </div>
+
                 <h2 class="section-title">Desglose del precio</h2>
                 <div class="rows" aria-live="polite">
                     <div class="row"><span id="materialLabel">Material</span><span id="material">$0.00</span></div>
@@ -631,7 +740,7 @@
                 </div>
 
                 <div class="result">
-                    <small>PRECIO DE VENTA SUGERIDO</small>
+                    <small>PRECIO DE VENTA SUGERIDO / TOTAL</small>
                     <div class="price" id="salePrice">$0.00 MXN</div>
                     <div class="row"><span>Margen aplicado</span><span id="marginLabel">40%</span></div>
                 </div>
@@ -639,7 +748,7 @@
                 <div class="actions">
                     <button type="button" id="copy">Copiar precio</button>
                     <button type="button" class="secondary" id="reset">Restablecer valores</button>
-                    <button type="button" class="secondary" onclick="window.print()">Imprimir / Guardar PDF</button>
+                    <button type="button" class="secondary" id="printPdfBtn">Imprimir / Guardar PDF</button>
                 </div>
 
                 <p class="note">Cálculo: costo directo + reservas porcentuales + ganancia sobre el costo resultante. El precio por kg del filamento y color elegido impacta directamente el costo del material y el precio de venta.</p>
@@ -723,6 +832,15 @@
             } catch (_) {}
         }
 
+        // Sincronizar logo en marca de agua y cabecera de cotización
+        const mainLogo = document.getElementById('logo');
+        const printWatermark = document.getElementById('printWatermark');
+        const quotePrintLogo = document.getElementById('quotePrintLogo');
+        if (mainLogo && mainLogo.src) {
+            if (printWatermark) printWatermark.src = mainLogo.src;
+            if (quotePrintLogo) quotePrintLogo.src = mainLogo.src;
+        }
+
         const filamentSelect = document.getElementById('filamentSelect');
         const priceInput = document.getElementById('pricePerKg');
         const filamentHint = document.getElementById('filamentHint');
@@ -742,7 +860,7 @@
 
         const val = id => Math.max(0, Number(document.getElementById(id).value) || 0);
         const money = n => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(n);
-    //Se hace la traduccion del color para que se ponga en un circulo pequeño
+
         function getColorBadgeStyle(colorName) {
             const map = {
                 negro: '#1f2937',
@@ -861,6 +979,19 @@
             return String(str).replace(/"/g, '&quot;');
         }
 
+        function updatePrintMeta() {
+            const metaEl = document.getElementById('quotePrintMeta');
+            if (!metaEl) return;
+            const current = getSelectedItem();
+            const dateStr = new Date().toLocaleDateString('es-MX', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+            const matText = current ? `${current.type} · ${current.color}` : 'Material';
+            metaEl.innerHTML = `<div>${escapeHtml(dateStr)}</div><div>${escapeHtml(matText)} · ${val('grams')} g · ${val('hours')} h</div>`;
+        }
+
         function calculate() {
             const current = getSelectedItem();
             const grams = val('grams'), hours = val('hours'), labor = val('labor');
@@ -900,6 +1031,7 @@
             document.getElementById('salePrice').textContent = money(sale) + ' MXN';
             document.getElementById('marginLabel').textContent = val('margin') + '%';
             document.getElementById('copy').dataset.price = sale.toFixed(2);
+            updatePrintMeta();
         }
 
         filamentSelect.addEventListener('change', () => {
@@ -926,6 +1058,13 @@
             renderInventoryTable();
             calculate();
         });
+
+        document.getElementById('printPdfBtn').addEventListener('click', () => {
+            updatePrintMeta();
+            window.print();
+        });
+
+        window.addEventListener('beforeprint', updatePrintMeta);
 
         document.getElementById('copy').addEventListener('click', async e => {
             const btn = e.currentTarget;
