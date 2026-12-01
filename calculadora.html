@@ -140,6 +140,13 @@
             font-size: 13px;
         }
 
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
         .page {
             max-width: 1100px;
             margin: 0 auto;
@@ -284,7 +291,7 @@
             font-weight: 700;
             font-family: inherit;
             cursor: pointer;
-            transition: background .15s, transform .1s;
+            transition: background .15s, color .15s, transform .1s;
         }
 
         button:hover {
@@ -302,6 +309,21 @@
             background: var(--border);
         }
 
+        button.danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        button.danger:hover {
+            background: var(--danger-dark);
+        }
+
+        button.small {
+            min-height: 34px;
+            padding: 6px 11px;
+            font-size: 13px;
+        }
+
         .actions {
             display: flex;
             flex-wrap: wrap;
@@ -315,6 +337,130 @@
             margin: 14px 0 0;
         }
 
+        /* Modal de inventario */
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(15, 23, 42, .62);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-panel {
+            width: min(820px, 100%);
+            max-height: calc(100vh - 36px);
+            overflow-y: auto;
+            border-radius: 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            box-shadow: 0 24px 70px rgba(15, 23, 42, .38);
+        }
+
+        .modal-header {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        .modal-body {
+            padding: 20px;
+            display: grid;
+            gap: 18px;
+        }
+
+        .inventory-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .close-button {
+            min-height: 36px;
+            width: 36px;
+            padding: 0;
+            background: var(--row);
+            color: var(--text);
+            border: 1px solid var(--border);
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        .close-button:hover {
+            background: var(--border);
+            color: var(--text);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--row);
+            text-align: left;
+            white-space: nowrap;
+            font-size: 14px;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        th {
+            background: var(--soft);
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td.number,
+        th.number {
+            text-align: right;
+        }
+
+        td input.inv-price {
+            max-width: 130px;
+            min-height: 36px;
+            padding: 6px 10px;
+            font-size: 14px;
+            text-align: right;
+        }
+
+        .color-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+            border: 1px solid rgba(128, 128, 128, .45);
+            vertical-align: middle;
+        }
+
         footer {
             text-align: center;
             color: var(--muted);
@@ -324,6 +470,12 @@
 
         @media (max-width: 860px) {
             .calc-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .inventory-form {
                 grid-template-columns: 1fr;
             }
         }
@@ -344,8 +496,12 @@
                 flex-basis: calc(100% - 74px);
             }
 
-            .topbar-inner button {
+            .topbar-actions {
                 width: 100%;
+            }
+
+            .topbar-actions button {
+                flex: 1 1 auto;
             }
 
             .page {
@@ -365,6 +521,7 @@
 
             .topbar,
             .actions,
+            .modal,
             footer {
                 display: none;
             }
@@ -394,14 +551,17 @@
 <body>
     <header class="topbar">
         <div class="topbar-inner">
+            <button type="button" id="openInventoryBtn">Inventario</button>
             <img class="logo" id="logo" alt="Logo de Vertex Yra"
-                src="data:image/jpeg;base64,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" />
+                src="data:image/jpeg;base64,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" />
             <div class="brand">
                 <div class="eyebrow">YRA 3D · Herramienta de costeo</div>
                 <h1>Calculadora de impresión 3D</h1>
                 <p>Calcula el costo de producción y el precio de venta sugerido de cada pieza.</p>
             </div>
-            <button type="button" class="secondary" id="themeToggle">Tema: Auto</button>
+            <div class="topbar-actions">
+                <button type="button" class="secondary" id="themeToggle">Tema: Auto</button>
+            </div>
         </div>
     </header>
 
@@ -411,19 +571,14 @@
                 <h2 class="section-title">Datos de la impresión</h2>
                 <div class="grid">
                     <div class="field">
-                        <label for="filament">Tipo de filamento</label>
-                        <select id="filament">
-                            <option value="PLA">PLA</option>
-                            <option value="PETG">PETG</option>
-                            <option value="ABS">ABS</option>
-                            <option value="TPU">TPU</option>
-                        </select>
-                        <span class="hint" id="filamentHint">Precio base PLA: $400.00 MXN por kg</span>
+                        <label for="filamentSelect">Tipo y color de filamento</label>
+                        <select id="filamentSelect"></select>
+                        <span class="hint" id="filamentHint">Selecciona material y color desde el inventario</span>
                     </div>
                     <div class="field">
-                        <label for="pla">Precio por kilogramo (MXN)</label>
-                        <input id="pla" type="number" min="0" step="1" value="400">
-                        <span class="hint">Editable para el filamento seleccionado</span>
+                        <label for="pricePerKg">Precio por kilogramo (MXN)</label>
+                        <input id="pricePerKg" type="number" min="0" step="0.01" value="400">
+                        <span class="hint">Sincronizado con el inventario (editable)</span>
                     </div>
                     <div class="field">
                         <label for="grams">Material utilizado (gramos)</label>
@@ -465,7 +620,7 @@
             <section class="card">
                 <h2 class="section-title">Desglose del precio</h2>
                 <div class="rows" aria-live="polite">
-                    <div class="row"><span id="materialLabel">Material (PLA)</span><span id="material">$0.00</span></div>
+                    <div class="row"><span id="materialLabel">Material</span><span id="material">$0.00</span></div>
                     <div class="row"><span>Desgaste y amortización de máquina</span><span id="machineCost">$0.00</span></div>
                     <div class="row"><span>Electricidad estimada</span><span id="electricityCost">$0.00</span></div>
                     <div class="row"><span>Mano de obra</span><span id="laborCost">$0.00</span></div>
@@ -487,31 +642,94 @@
                     <button type="button" class="secondary" onclick="window.print()">Imprimir / Guardar PDF</button>
                 </div>
 
-                <p class="note">Cálculo: costo directo + reservas porcentuales + ganancia sobre el costo resultante. La electricidad es una estimación editable; ajusta ese valor según tu tarifa y el consumo real de tu impresora.</p>
+                <p class="note">Cálculo: costo directo + reservas porcentuales + ganancia sobre el costo resultante. El precio por kg del filamento y color elegido impacta directamente el costo del material y el precio de venta.</p>
             </section>
         </div>
     </main>
 
-    <footer>YRA 3D · Calculadora local · Tus datos no se envían a internet.</footer>
+    <!-- Modal de Inventario de Filamentos -->
+    <div class="modal" id="inventoryModal" role="dialog" aria-modal="true" aria-labelledby="inventoryTitle">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <div>
+                    <h2 id="inventoryTitle">Inventario de filamentos y costos</h2>
+                    <span class="hint">Cada material y color define su precio por kilogramo en el cálculo</span>
+                </div>
+                <button type="button" class="close-button" id="closeInventoryBtn" aria-label="Cerrar inventario">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form class="inventory-form" id="addFilamentForm">
+                    <div class="field">
+                        <label for="newType">Tipo de filamento</label>
+                        <input id="newType" type="text" placeholder="Ej. PLA, PETG, ABS, TPU" required>
+                    </div>
+                    <div class="field">
+                        <label for="newColor">Color</label>
+                        <input id="newColor" type="text" placeholder="Ej. Negro, Blanco, Dorado" required>
+                    </div>
+                    <div class="field">
+                        <label for="newPrice">Costo por kg (MXN)</label>
+                        <input id="newPrice" type="number" min="0" step="0.01" placeholder="400" required>
+                    </div>
+                    <button type="submit">Agregar material</button>
+                </form>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Filamento</th>
+                                <th>Color</th>
+                                <th class="number">Precio / kg (MXN)</th>
+                                <th class="number">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>YRA 3D · Calculadora local · Tus datos se guardan en este navegador.</footer>
 
     <script>
-        const filamentSelect = document.getElementById('filament');
-        const plaInput = document.getElementById('pla');
+        const STORAGE_KEY = 'yra3d_filament_inventory_v1';
+
+        const defaultInventory = [
+            { id: 'pla-negro', type: 'PLA', color: 'Negro', pricePerKg: 390 },
+            { id: 'pla-blanco', type: 'PLA', color: 'Blanco', pricePerKg: 400 },
+            { id: 'pla-dorado', type: 'PLA', color: 'Dorado', pricePerKg: 440 },
+            { id: 'petg-negro', type: 'PETG', color: 'Negro', pricePerKg: 410 },
+            { id: 'abs-gris', type: 'ABS', color: 'Gris', pricePerKg: 425 },
+            { id: 'tpu-azul', type: 'TPU', color: 'Azul', pricePerKg: 480 }
+        ];
+
+        function loadInventory() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return defaultInventory.map(item => ({ ...item }));
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+            } catch (_) {}
+            return defaultInventory.map(item => ({ ...item }));
+        }
+
+        let inventory = loadInventory();
+
+        function saveInventory() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
+            } catch (_) {}
+        }
+
+        const filamentSelect = document.getElementById('filamentSelect');
+        const priceInput = document.getElementById('pricePerKg');
         const filamentHint = document.getElementById('filamentHint');
         const materialLabel = document.getElementById('materialLabel');
 
-        const defaultFilamentPrices = {
-            PLA: 400,
-            PETG: 405,
-            ABS: 420,
-            TPU: 480
-        };
-
-        let filamentPrices = { ...defaultFilamentPrices };
-
-        const ids = ['grams', 'hours', 'labor', 'pla', 'machine', 'electricity', 'failure', 'overhead', 'margin'];
+        const ids = ['grams', 'hours', 'labor', 'pricePerKg', 'machine', 'electricity', 'failure', 'overhead', 'margin'];
         const defaults = {
-            filament: 'PLA',
             grams: 100,
             hours: 5,
             labor: 25,
@@ -524,21 +742,135 @@
 
         const val = id => Math.max(0, Number(document.getElementById(id).value) || 0);
         const money = n => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(n);
+    //Se hace la traduccion del color para que se ponga en un circulo pequeño
+        function getColorBadgeStyle(colorName) {
+            const map = {
+                negro: '#1f2937',
+                blanco: '#f8fafc',
+                dorado: '#d6b46a',
+                oro: '#d6b46a',
+                gris: '#6b7280',
+                azul: '#2563eb',
+                rojo: '#dc2626',
+                verde: '#16a34a',
+                amarillo: '#eab308',
+                naranja: '#f97316',
+                morado: '#9333ea',
+                rosa: '#ec4899'
+            };
+            const key = String(colorName || '').trim().toLowerCase();
+            return map[key] || '#d6b46a';
+        }
 
-        function syncFilamentUI() {
-            const type = filamentSelect.value;
-            const currentPrice = filamentPrices[type] ?? 0;
-            plaInput.value = currentPrice;
-            filamentHint.textContent = `Precio ${type}: ${money(currentPrice)} MXN por kg`;
-            materialLabel.textContent = `Material (${type})`;
+        function getSelectedItem() {
+            return inventory.find(item => item.id === filamentSelect.value) || inventory[0];
+        }
+
+        function renderFilamentSelect(keepSelectedId) {
+            const targetId = keepSelectedId || filamentSelect.value || (inventory[0] && inventory[0].id);
+            filamentSelect.innerHTML = '';
+            inventory.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.id;
+                opt.textContent = `${item.type} — ${item.color} (${money(item.pricePerKg)}/kg)`;
+                filamentSelect.appendChild(opt);
+            });
+            if (inventory.some(item => item.id === targetId)) {
+                filamentSelect.value = targetId;
+            } else if (inventory[0]) {
+                filamentSelect.value = inventory[0].id;
+            }
+            const current = getSelectedItem();
+            if (current) {
+                priceInput.value = current.pricePerKg;
+                filamentHint.textContent = `Costo actual de ${current.type} ${current.color}: ${money(current.pricePerKg)} MXN/kg`;
+                materialLabel.textContent = `Material (${current.type} · ${current.color})`;
+            }
+        }
+
+        function renderInventoryTable() {
+            const tbody = document.getElementById('inventoryBody');
+            tbody.innerHTML = '';
+            inventory.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${escapeHtml(item.type)}</strong></td>
+                    <td><span class="color-dot" style="background:${getColorBadgeStyle(item.color)}"></span>${escapeHtml(item.color)}</td>
+                    <td class="number">
+                        <input class="inv-price" type="number" min="0" step="0.01" value="${Number(item.pricePerKg)}" data-id="${escapeAttr(item.id)}" aria-label="Precio por kg de ${escapeAttr(item.type)} ${escapeAttr(item.color)}">
+                    </td>
+                    <td class="number">
+                        <button type="button" class="danger small delete-item" data-id="${escapeAttr(item.id)}">Eliminar</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            tbody.querySelectorAll('.inv-price').forEach(inp => {
+                inp.addEventListener('input', e => {
+                    const id = e.currentTarget.dataset.id;
+                    const newPrice = Math.max(0, Number(e.currentTarget.value) || 0);
+                    const target = inventory.find(x => x.id === id);
+                    if (!target) return;
+                    target.pricePerKg = newPrice;
+                    saveInventory();
+                    if (filamentSelect.value === id) {
+                        priceInput.value = newPrice;
+                    }
+                    refreshSelectLabels(id);
+                    calculate();
+                });
+            });
+
+            tbody.querySelectorAll('.delete-item').forEach(btn => {
+                btn.addEventListener('click', e => {
+                    if (inventory.length <= 1) return;
+                    const id = e.currentTarget.dataset.id;
+                    inventory = inventory.filter(x => x.id !== id);
+                    saveInventory();
+                    renderFilamentSelect();
+                    renderInventoryTable();
+                    calculate();
+                });
+            });
+        }
+
+        function refreshSelectLabels(activeId) {
+            const currentId = activeId || filamentSelect.value;
+            Array.from(filamentSelect.options).forEach(opt => {
+                const item = inventory.find(x => x.id === opt.value);
+                if (item) {
+                    opt.textContent = `${item.type} — ${item.color} (${money(item.pricePerKg)}/kg)`;
+                }
+            });
+            filamentSelect.value = currentId;
+            const current = getSelectedItem();
+            if (current) {
+                filamentHint.textContent = `Costo actual de ${current.type} ${current.color}: ${money(current.pricePerKg)} MXN/kg`;
+                materialLabel.textContent = `Material (${current.type} · ${current.color})`;
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function escapeAttr(str) {
+            return String(str).replace(/"/g, '&quot;');
         }
 
         function calculate() {
-            const type = filamentSelect.value;
+            const current = getSelectedItem();
             const grams = val('grams'), hours = val('hours'), labor = val('labor');
-            const pricePerKg = val('pla');
-            filamentPrices[type] = pricePerKg;
-            filamentHint.textContent = `Precio ${type}: ${money(pricePerKg)} MXN por kg`;
+            const pricePerKg = val('pricePerKg');
+
+            if (current) {
+                current.pricePerKg = pricePerKg;
+                saveInventory();
+                refreshSelectLabels(current.id);
+            }
 
             const material = grams * pricePerKg / 1000;
             const machine = hours * val('machine');
@@ -571,21 +903,27 @@
         }
 
         filamentSelect.addEventListener('change', () => {
-            syncFilamentUI();
+            const current = getSelectedItem();
+            if (current) {
+                priceInput.value = current.pricePerKg;
+                filamentHint.textContent = `Costo actual de ${current.type} ${current.color}: ${money(current.pricePerKg)} MXN/kg`;
+                materialLabel.textContent = `Material (${current.type} · ${current.color})`;
+            }
             calculate();
         });
 
         ids.forEach(id => document.getElementById(id).addEventListener('input', calculate));
 
         document.getElementById('reset').addEventListener('click', () => {
-            filamentPrices = { ...defaultFilamentPrices };
-            filamentSelect.value = defaults.filament;
+            inventory = defaultInventory.map(item => ({ ...item }));
+            saveInventory();
             ids.forEach(id => {
-                if (id !== 'pla') {
+                if (id !== 'pricePerKg') {
                     document.getElementById(id).value = defaults[id];
                 }
             });
-            syncFilamentUI();
+            renderFilamentSelect(defaultInventory[0].id);
+            renderInventoryTable();
             calculate();
         });
 
@@ -601,6 +939,68 @@
             setTimeout(() => {
                 btn.textContent = 'Copiar precio';
             }, 1800);
+        });
+
+        // Modal Inventario
+        const modal = document.getElementById('inventoryModal');
+        const openInvBtn = document.getElementById('openInventoryBtn');
+        const closeInvBtn = document.getElementById('closeInventoryBtn');
+        const addFilamentForm = document.getElementById('addFilamentForm');
+
+        openInvBtn.addEventListener('click', () => {
+            renderInventoryTable();
+            modal.classList.add('open');
+        });
+
+        closeInvBtn.addEventListener('click', () => {
+            modal.classList.remove('open');
+        });
+
+        modal.addEventListener('click', e => {
+            if (e.target === modal) modal.classList.remove('open');
+        });
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && modal.classList.contains('open')) {
+                modal.classList.remove('open');
+            }
+        });
+
+        addFilamentForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const typeInput = document.getElementById('newType');
+            const colorInput = document.getElementById('newColor');
+            const priceNewInput = document.getElementById('newPrice');
+
+            const type = typeInput.value.trim().toUpperCase();
+            const color = colorInput.value.trim();
+            const pricePerKg = Math.max(0, Number(priceNewInput.value) || 0);
+
+            if (!type || !color) return;
+
+            const existing = inventory.find(
+                item => item.type.toLowerCase() === type.toLowerCase() && item.color.toLowerCase() === color.toLowerCase()
+            );
+
+            let selectedId;
+            if (existing) {
+                existing.pricePerKg = pricePerKg;
+                selectedId = existing.id;
+            } else {
+                const newId = `${type.toLowerCase()}-${color.toLowerCase()}-${Date.now().toString(36)}`.replace(/\s+/g, '-');
+                inventory.push({ id: newId, type, color, pricePerKg });
+                selectedId = newId;
+            }
+
+            saveInventory();
+            renderFilamentSelect(selectedId);
+            renderInventoryTable();
+            calculate();
+
+            typeInput.value = '';
+            colorInput.value = '';
+            priceNewInput.value = '';
+            typeInput.focus();
         });
 
         const themeBtn = document.getElementById('themeToggle');
@@ -619,7 +1019,8 @@
             themeBtn.textContent = labels[mode];
         });
 
-        syncFilamentUI();
+        renderFilamentSelect();
+        renderInventoryTable();
         calculate();
     </script>
 </body>
