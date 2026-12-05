@@ -7,9 +7,6 @@
     <title>Calculadora de impresión 3D | Vertex YRA</title>
     <style>
         :root {
-            box-sizing: border-box;
-            padding-top: env(safe-area-inset-top, 0px);
-            padding-bottom: env(safe-area-inset-bottom, 0px);
             --primary: #d6b46a;
             --primary-dark: #b8923f;
             --danger: #dc2626;
@@ -64,21 +61,31 @@
             color-scheme: dark;
         }
 
-        * {
+        *,
+        *::before,
+        *::after {
             box-sizing: border-box;
         }
 
         html {
             scroll-padding-top: env(safe-area-inset-top, 0px);
+            -webkit-text-size-adjust: 100%;
+            overflow-x: hidden;
         }
 
         body {
             margin: 0;
             min-height: 100vh;
+            min-height: 100dvh;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            padding-left: env(safe-area-inset-left, 0px);
+            padding-right: env(safe-area-inset-right, 0px);
             background: var(--bg);
             color: var(--text);
             font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
             line-height: 1.45;
+            overflow-x: hidden;
         }
 
         h1,
@@ -133,10 +140,11 @@
             font-size: clamp(18px, 3.4vw, 26px);
             font-weight: 700;
             letter-spacing: -.01em;
+            line-height: 1.2;
         }
 
         .brand p {
-            margin: 2px 0 0;
+            margin: 3px 0 0;
             color: var(--muted);
             font-size: 13px;
         }
@@ -169,6 +177,7 @@
             border-radius: 12px;
             box-shadow: var(--shadow);
             padding: 22px;
+            min-width: 0;
         }
 
         .section-title {
@@ -188,6 +197,7 @@
         .field {
             display: grid;
             gap: 6px;
+            min-width: 0;
         }
 
         .field-full {
@@ -203,13 +213,15 @@
         input,
         select {
             width: 100%;
-            min-height: 44px;
+            max-width: 100%;
+            min-width: 0;
+            min-height: 46px;
             border: 1px solid var(--border);
             border-radius: 8px;
             background: var(--soft);
             color: var(--text);
             padding: 10px 12px;
-            font-size: 15px;
+            font-size: 16px;
             font-family: inherit;
             font-variant-numeric: tabular-nums;
             outline: none;
@@ -225,11 +237,12 @@
         .hint {
             color: var(--muted);
             font-size: 12px;
+            line-height: 1.35;
         }
 
-        /* Bloque multicolores (>2 colores) */
+        /* Bloque multicolores (>2 colores) en la parte superior */
         .multicolor-box {
-            margin-top: 16px;
+            grid-column: 1 / -1;
             padding: 14px;
             border-radius: 10px;
             border: 1px solid var(--border);
@@ -241,15 +254,17 @@
         .toggle-row {
             display: flex;
             align-items: flex-start;
-            gap: 10px;
+            gap: 12px;
             cursor: pointer;
             margin: 0;
+            min-height: 44px;
+            padding: 2px 0;
         }
 
         .toggle-row input[type="checkbox"] {
-            width: 20px;
-            height: 20px;
-            min-height: 20px;
+            width: 22px;
+            height: 22px;
+            min-height: 22px;
             margin-top: 2px;
             accent-color: var(--primary-dark);
             cursor: pointer;
@@ -257,16 +272,17 @@
         }
 
         .toggle-title {
-            font-size: 13px;
+            font-size: 14px;
             font-weight: 700;
             color: var(--text);
             display: block;
+            margin-bottom: 2px;
         }
 
         .extra-filaments-panel {
             display: none;
             gap: 12px;
-            padding-top: 10px;
+            padding-top: 12px;
             border-top: 1px solid var(--row);
         }
 
@@ -276,7 +292,7 @@
 
         .extra-filaments-list {
             display: grid;
-            gap: 10px;
+            gap: 12px;
         }
 
         .extra-filament-card {
@@ -286,6 +302,7 @@
             padding: 12px;
             display: grid;
             gap: 10px;
+            min-width: 0;
         }
 
         .extra-filament-header {
@@ -310,7 +327,7 @@
         }
 
         .extra-filament-subtotal {
-            font-size: 12px;
+            font-size: 13px;
             color: var(--muted);
             font-variant-numeric: tabular-nums;
             text-align: right;
@@ -329,19 +346,26 @@
         .row {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            gap: 16px;
+            align-items: baseline;
+            gap: 12px;
             color: var(--text);
             font-size: 14px;
+        }
+
+        .row span:first-child {
+            min-width: 0;
+            overflow-wrap: break-word;
         }
 
         .row span:last-child {
             font-variant-numeric: tabular-nums;
             font-weight: 600;
+            flex: none;
+            text-align: right;
         }
 
         .row-detail {
-            font-size: 12px;
+            font-size: 12.5px;
             color: var(--muted);
             padding-left: 10px;
             border-left: 2px solid var(--accent-border);
@@ -383,16 +407,17 @@
         }
 
         .price {
-            font-size: clamp(28px, 5vw, 38px);
+            font-size: clamp(26px, 6.5vw, 38px);
             font-weight: 800;
             color: var(--profit);
             letter-spacing: -.03em;
             margin: 4px 0 2px;
             font-variant-numeric: tabular-nums;
+            overflow-wrap: anywhere;
         }
 
         button {
-            min-height: 44px;
+            min-height: 46px;
             border: 0;
             border-radius: 8px;
             padding: 10px 16px;
@@ -402,12 +427,17 @@
             font-weight: 700;
             font-family: inherit;
             cursor: pointer;
+            touch-action: manipulation;
             transition: background .15s, color .15s, transform .1s;
         }
 
         button:hover {
             background: var(--primary-dark);
             color: #fff;
+        }
+
+        button:active {
+            transform: scale(0.99);
         }
 
         button.secondary {
@@ -430,8 +460,8 @@
         }
 
         button.small {
-            min-height: 34px;
-            padding: 6px 11px;
+            min-height: 38px;
+            padding: 7px 12px;
             font-size: 13px;
         }
 
@@ -467,8 +497,9 @@
 
         .modal-panel {
             width: min(820px, 100%);
-            max-height: calc(100vh - 36px);
+            max-height: calc(100dvh - 36px);
             overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
             border-radius: 14px;
             background: var(--surface);
             border: 1px solid var(--border);
@@ -502,13 +533,14 @@
         }
 
         .close-button {
-            min-height: 36px;
-            width: 36px;
+            min-height: 40px;
+            width: 40px;
+            flex: none;
             padding: 0;
             background: var(--row);
             color: var(--text);
             border: 1px solid var(--border);
-            font-size: 20px;
+            font-size: 22px;
             line-height: 1;
         }
 
@@ -519,6 +551,7 @@
 
         .table-wrap {
             overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
             border: 1px solid var(--border);
             border-radius: 10px;
         }
@@ -555,10 +588,11 @@
         }
 
         td input.inv-price {
+            width: 118px;
             max-width: 130px;
-            min-height: 36px;
+            min-height: 40px;
             padding: 6px 10px;
-            font-size: 14px;
+            font-size: 16px;
             text-align: right;
         }
 
@@ -590,38 +624,114 @@
             .extra-filament-grid {
                 grid-template-columns: 1fr;
             }
-        }
 
-        @media (max-width: 560px) {
-            .grid {
-                grid-template-columns: 1fr;
+            .inventory-form button {
+                width: 100%;
             }
         }
 
-        @media (max-width: 480px) {
+        @media (max-width: 600px) {
             .topbar-inner {
-                flex-wrap: wrap;
-                padding: 12px;
+                display: grid;
+                grid-template-columns: 54px 1fr;
+                align-items: center;
+                gap: 12px;
+                padding: 12px 14px;
+            }
+
+            .logo {
+                grid-column: 1;
+                grid-row: 1;
+                width: 54px;
+                height: 54px;
             }
 
             .brand {
-                flex-basis: calc(100% - 74px);
+                grid-column: 2;
+                grid-row: 1;
+            }
+
+            #openInventoryBtn {
+                grid-column: 1 / -1;
+                grid-row: 2;
             }
 
             .topbar-actions {
+                grid-column: 1 / -1;
+                grid-row: 3;
                 width: 100%;
             }
 
             .topbar-actions button {
-                flex: 1 1 auto;
+                width: 100%;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
             }
 
             .page {
-                padding: 16px 10px 30px;
+                padding: 14px 12px 28px;
+                gap: 14px;
             }
 
             .card {
-                padding: 14px;
+                padding: 16px;
+                border-radius: 12px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .actions button,
+            #addExtraFilamentBtn {
+                width: 100%;
+            }
+
+            /* Modal tipo hoja inferior en celular */
+            .modal {
+                padding: 0;
+                align-items: flex-end;
+            }
+
+            .modal-panel {
+                width: 100%;
+                max-height: 92dvh;
+                border-radius: 18px 18px 0 0;
+                border-bottom: 0;
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+
+            .modal-header {
+                padding: 14px 16px;
+            }
+
+            .modal-body {
+                padding: 16px;
+                gap: 16px;
+            }
+
+            th,
+            td {
+                padding: 10px 10px;
+                font-size: 13px;
+            }
+
+            td input.inv-price {
+                width: 102px;
+            }
+        }
+
+        @media (min-width: 420px) and (max-width: 600px) {
+            #openInventoryBtn {
+                grid-column: 1;
+                grid-row: 2;
+            }
+
+            .topbar-actions {
+                grid-column: 2;
+                grid-row: 2;
             }
         }
 
@@ -641,6 +751,7 @@
                 background: #ffffff !important;
                 color: #111827 !important;
                 min-height: auto;
+                padding: 0 !important;
             }
 
             .topbar,
@@ -801,60 +912,61 @@
                     </div>
                     <div class="field">
                         <label for="pricePerKg">Precio por kilogramo (MXN)</label>
-                        <input id="pricePerKg" type="number" min="0" step="0.01" value="400">
+                        <input id="pricePerKg" type="number" inputmode="decimal" min="0" step="0.01" value="400">
                         <span class="hint">Sincronizado con el inventario (editable)</span>
                     </div>
-                    <div class="field">
+                    <div class="field field-full">
                         <label for="grams">Material utilizado (gramos)</label>
-                        <input id="grams" type="number" min="0" step="0.1" value="100">
+                        <input id="grams" type="number" inputmode="decimal" min="0" step="0.1" value="100">
                         <span class="hint">Gramos del filamento principal (y soportes)</span>
                     </div>
+
+                    <!-- Colores adicionales justo debajo de los datos de filamento -->
+                    <div class="multicolor-box">
+                        <label class="toggle-row" for="moreThanTwoColors">
+                            <input type="checkbox" id="moreThanTwoColors">
+                            <span>
+                                <span class="toggle-title">¿La impresión lleva más de 2 colores?</span>
+                                <span class="hint">Actívalo para añadir filamentos adicionales (3.er color en adelante) y sus gramos utilizados.</span>
+                            </span>
+                        </label>
+
+                        <div class="extra-filaments-panel" id="extraFilamentsPanel">
+                            <div class="extra-filaments-list" id="extraFilamentsList"></div>
+                            <div>
+                                <button type="button" class="secondary small" id="addExtraFilamentBtn">+ Añadir otro filamento</button>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="field">
                         <label for="hours">Tiempo de impresión (horas)</label>
-                        <input id="hours" type="number" min="0" step="0.1" value="5">
+                        <input id="hours" type="number" inputmode="decimal" min="0" step="0.1" value="5">
                         <span class="hint">Puedes usar decimales, por ejemplo 2.5</span>
                     </div>
                     <div class="field">
                         <label for="labor">Mano de obra (MXN)</label>
-                        <input id="labor" type="number" min="0" step="0.01" value="25">
+                        <input id="labor" type="number" inputmode="decimal" min="0" step="0.01" value="25">
                     </div>
                     <div class="field">
                         <label for="machine">Costo de máquina por hora (MXN)</label>
-                        <input id="machine" type="number" min="0" step="0.01" value="5">
+                        <input id="machine" type="number" inputmode="decimal" min="0" step="0.01" value="5">
                     </div>
                     <div class="field">
                         <label for="electricity">Electricidad por hora (MXN)</label>
-                        <input id="electricity" type="number" min="0" step="0.01" value="0.35">
+                        <input id="electricity" type="number" inputmode="decimal" min="0" step="0.01" value="0.35">
                     </div>
                     <div class="field">
                         <label for="failure">Reserva para fallas (%)</label>
-                        <input id="failure" type="number" min="0" step="0.1" value="5">
+                        <input id="failure" type="number" inputmode="decimal" min="0" step="0.1" value="5">
                     </div>
                     <div class="field">
                         <label for="overhead">Reserva para imprevistos (%)</label>
-                        <input id="overhead" type="number" min="0" step="0.1" value="5">
+                        <input id="overhead" type="number" inputmode="decimal" min="0" step="0.1" value="5">
                     </div>
-                    <div class="field">
+                    <div class="field field-full">
                         <label for="margin">Ganancia sobre costo (%)</label>
-                        <input id="margin" type="number" min="0" step="0.1" value="40">
-                    </div>
-                </div>
-
-                <!-- Colores adicionales cuando la impresión lleva más de 2 colores -->
-                <div class="multicolor-box">
-                    <label class="toggle-row" for="moreThanTwoColors">
-                        <input type="checkbox" id="moreThanTwoColors">
-                        <span>
-                            <span class="toggle-title">¿La impresión lleva más de 2 colores?</span>
-                            <span class="hint">Actívalo para añadir filamentos adicionales (3.er color en adelante) y sus gramos utilizados.</span>
-                        </span>
-                    </label>
-
-                    <div class="extra-filaments-panel" id="extraFilamentsPanel">
-                        <div class="extra-filaments-list" id="extraFilamentsList"></div>
-                        <div>
-                            <button type="button" class="secondary small" id="addExtraFilamentBtn">+ Añadir otro filamento</button>
-                        </div>
+                        <input id="margin" type="number" inputmode="decimal" min="0" step="0.1" value="40">
                     </div>
                 </div>
             </section>
@@ -921,7 +1033,7 @@
                     </div>
                     <div class="field">
                         <label for="newPrice">Costo por kg (MXN)</label>
-                        <input id="newPrice" type="number" min="0" step="0.01" placeholder="400" required>
+                        <input id="newPrice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="400" required>
                     </div>
                     <button type="submit">Agregar material</button>
                 </form>
@@ -1124,11 +1236,11 @@
                         </div>
                         <div class="field">
                             <label for="extraPrice-${escapeAttr(entry.uid)}">Precio / kg (MXN)</label>
-                            <input id="extraPrice-${escapeAttr(entry.uid)}" class="extra-price-input" data-uid="${escapeAttr(entry.uid)}" type="number" min="0" step="0.01" value="${Number(entry.pricePerKg)}">
+                            <input id="extraPrice-${escapeAttr(entry.uid)}" class="extra-price-input" data-uid="${escapeAttr(entry.uid)}" type="number" inputmode="decimal" min="0" step="0.01" value="${Number(entry.pricePerKg)}">
                         </div>
                         <div class="field">
                             <label for="extraGrams-${escapeAttr(entry.uid)}">Gramos usados</label>
-                            <input id="extraGrams-${escapeAttr(entry.uid)}" class="extra-grams-input" data-uid="${escapeAttr(entry.uid)}" type="number" min="0" step="0.1" value="${Number(entry.grams)}">
+                            <input id="extraGrams-${escapeAttr(entry.uid)}" class="extra-grams-input" data-uid="${escapeAttr(entry.uid)}" type="number" inputmode="decimal" min="0" step="0.1" value="${Number(entry.grams)}">
                         </div>
                     </div>
                     <div class="extra-filament-subtotal">Costo de este color: <strong>${money(subtotal)}</strong></div>
@@ -1217,7 +1329,7 @@
                     <td><strong>${escapeHtml(item.type)}</strong></td>
                     <td><span class="color-dot" style="background:${getColorBadgeStyle(item.color)}"></span>${escapeHtml(item.color)}</td>
                     <td class="number">
-                        <input class="inv-price" type="number" min="0" step="0.01" value="${Number(item.pricePerKg)}" data-id="${escapeAttr(item.id)}" aria-label="Precio por kg de ${escapeAttr(item.type)} ${escapeAttr(item.color)}">
+                        <input class="inv-price" type="number" inputmode="decimal" min="0" step="0.01" value="${Number(item.pricePerKg)}" data-id="${escapeAttr(item.id)}" aria-label="Precio por kg de ${escapeAttr(item.type)} ${escapeAttr(item.color)}">
                     </td>
                     <td class="number">
                         <button type="button" class="danger small delete-item" data-id="${escapeAttr(item.id)}">Eliminar</button>
