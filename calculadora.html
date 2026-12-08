@@ -1002,7 +1002,7 @@
                     <div class="field">
                         <label for="filamentSelect">Tipo y color de filamento</label>
                         <select id="filamentSelect"></select>
-                        <span class="hint" id="filamentHint">Ordenado alfabéticamente por tipo y color</span>
+                        <span class="hint" id="filamentHint">Ordenado</span>
                     </div>
                     <div class="field">
                         <label for="pricePerKg">Precio por kilogramo (MXN)</label>
@@ -1021,7 +1021,7 @@
                             <input type="checkbox" id="moreThanTwoColors">
                             <span>
                                 <span class="toggle-title">¿La impresión lleva más de 2 colores?</span>
-                                <span class="hint">Actívalo para añadir filamentos adicionales sin repetir los que ya están en uso.</span>
+                                <span class="hint">Actívar para añadir filamentos adicionales</span>
                             </span>
                         </label>
 
@@ -1108,7 +1108,7 @@
                     <button type="button" class="secondary" id="printPdfBtn">Imprimir / Guardar PDF</button>
                 </div>
 
-                <p class="note">Cálculo: costo directo (incluyendo filamentos adicionales si aplica) + reservas porcentuales + ganancia sobre el costo resultante.</p>
+                <p class="note">Cálculo: costo directo</p>
             </section>
         </div>
     </main>
@@ -1158,7 +1158,7 @@
         </div>
     </div>
 
-    <footer>YRA 3D · Calculadora local · Tus datos se guardan en este navegador.</footer>
+    <footer>YRA 3D · Calculadora local · ING Abdias/ING Yosef forever love</footer>
 
     <script>
         const STORAGE_KEY = 'yra3d_filament_inventory_v1';
@@ -1234,7 +1234,7 @@
         const ids = ['grams', 'hours', 'labor', 'pricePerKg', 'machine', 'electricity', 'failure', 'overhead', 'margin'];
         const defaults = {
             itemTitle: 'Pieza personalizada 3D',
-            itemDescription: 'Impresión 3D de alta precisión con acabado limpio.',
+            itemDescription: 'Impresión 3D de alta precisión.',
             grams: 100,
             hours: 5,
             labor: 25,
@@ -1849,7 +1849,7 @@
             );
 
             if (existing) {
-                inventoryDuplicateAlert.textContent = `El filamento ${existing.type} — ${existing.color} ya existe en tu inventario (${money(existing.pricePerKg)}/kg). Edita su precio directamente en la tabla para evitar duplicados.`;
+                inventoryDuplicateAlert.textContent = `El filamento ${existing.type} — ${existing.color} ya existe en el inventario (${money(existing.pricePerKg)}/kg). Edita su precio directamente en la tabla para evitar duplicados.`;
                 inventoryDuplicateAlert.classList.add('open');
                 const existingInput = document.querySelector(`.inv-price[data-id="${CSS.escape(existing.id)}"]`);
                 if (existingInput) {
